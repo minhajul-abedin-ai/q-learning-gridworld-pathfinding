@@ -166,9 +166,13 @@ q_learning_gridworld_repo/
 │   └── visualization.py
 ├── tests/
 │   └── test_environment.py
+├── media/
+│   ├── agent_path_animation.gif
+│   └── agent_path_demo.mp4
 ├── .gitignore
 ├── LICENSE
 ├── README.md
+├── make_animation.py
 ├── requirements.txt
 ├── run_demo.py
 └── train.py
