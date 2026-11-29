@@ -57,3 +57,23 @@ def test_reset_reopens_episode_after_terminal_goal():
     assert next_move.next_state == (2, 2)
     assert next_move.reward == -1
     assert next_move.done is False
+
+
+def test_importing_train_does_not_create_output_directories(monkeypatch):
+    """Importing training helpers must not create files or directories."""
+    import importlib
+    from pathlib import Path
+
+    created = []
+    original_mkdir = Path.mkdir
+
+    def track_mkdir(path, *args, **kwargs):
+        if path.name in {"data", "results"}:
+            created.append(path)
+        return original_mkdir(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", track_mkdir)
+    import train
+
+    importlib.reload(train)
+    assert created == []
