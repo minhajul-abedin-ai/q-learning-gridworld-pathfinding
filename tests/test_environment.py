@@ -102,3 +102,48 @@ def test_standalone_export_helpers_create_missing_data_directory(tmp_path, monke
     values = pd.read_csv(output_dir / "final_q_values.csv")
     assert len(values) == 25
     assert {"Q_N", "Q_S", "Q_E", "Q_W", "state_value"}.issubset(values.columns)
+
+
+def test_exported_csv_preserves_cell_types_and_q_value_coordinates(tmp_path, monkeypatch):
+    """Exports must preserve grid labels, action ordering and 1-based coordinates."""
+    from types import SimpleNamespace
+
+    import numpy as np
+    import pandas as pd
+    import train
+
+    output_dir = tmp_path / "exports"
+    monkeypatch.setattr(train, "DATA", output_dir)
+
+    train.export_environment_layout()
+    layout = pd.read_csv(output_dir / "environment_layout.csv")
+    assert list(layout.columns) == ["row", "column", "cell_type"]
+    assert len(layout) == 25
+    assert len(layout[["row", "column"]].drop_duplicates()) == 25
+    cells = layout.set_index(["row", "column"])["cell_type"]
+    assert cells.loc[(2, 1)] == "START"
+    assert cells.loc[(5, 5)] == "GOAL"
+    assert cells.loc[(2, 4)] == "JUMP_IN"
+    assert cells.loc[(4, 4)] == "JUMP_OUT"
+    for state in ((3, 3), (3, 4), (3, 5), (4, 3)):
+        assert cells.loc[state] == "OBSTACLE"
+    assert cells.loc[(1, 1)] == "FREE"
+
+    q_table = np.arange(5 * 5 * 4, dtype=float).reshape(5, 5, 4)
+    train.export_q_values(SimpleNamespace(q_table=q_table))
+    exported = pd.read_csv(output_dir / "final_q_values.csv")
+    assert list(exported.columns) == [
+        "row", "column", "Q_N", "Q_S", "Q_E", "Q_W", "state_value"
+    ]
+    assert len(exported) == 25
+    assert len(exported[["row", "column"]].drop_duplicates()) == 25
+    assert set(zip(exported["row"], exported["column"])) == {
+        (row, col) for row in range(1, 6) for col in range(1, 6)
+    }
+    for record in exported.itertuples(index=False):
+        expected = q_table[record.row - 1, record.column - 1]
+        np.testing.assert_array_equal(
+            [record.Q_N, record.Q_S, record.Q_E, record.Q_W],
+            expected,
+        )
+        assert record.state_value == expected.max()
