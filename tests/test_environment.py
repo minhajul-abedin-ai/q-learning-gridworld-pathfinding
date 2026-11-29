@@ -57,3 +57,48 @@ def test_reset_reopens_episode_after_terminal_goal():
     assert next_move.next_state == (2, 2)
     assert next_move.reward == -1
     assert next_move.done is False
+
+
+def test_importing_train_does_not_create_output_directories(monkeypatch):
+    """Importing training helpers must not create files or directories."""
+    import importlib
+    from pathlib import Path
+
+    created = []
+    original_mkdir = Path.mkdir
+
+    def track_mkdir(path, *args, **kwargs):
+        if path.name in {"data", "results"}:
+            created.append(path)
+        return original_mkdir(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", track_mkdir)
+    import train
+
+    importlib.reload(train)
+    assert created == []
+
+
+def test_standalone_export_helpers_create_missing_data_directory(tmp_path, monkeypatch):
+    """Each CSV exporter must create its destination without running main()."""
+    from types import SimpleNamespace
+
+    import numpy as np
+    import pandas as pd
+    import train
+
+    output_dir = tmp_path / "nested" / "data"
+    monkeypatch.setattr(train, "DATA", output_dir)
+    assert not output_dir.exists()
+
+    train.export_environment_layout()
+    layout = pd.read_csv(output_dir / "environment_layout.csv")
+    assert len(layout) == 25
+
+    (output_dir / "environment_layout.csv").unlink()
+    output_dir.rmdir()
+    agent = SimpleNamespace(q_table=np.zeros((5, 5, 4)))
+    train.export_q_values(agent)
+    values = pd.read_csv(output_dir / "final_q_values.csv")
+    assert len(values) == 25
+    assert {"Q_N", "Q_S", "Q_E", "Q_W", "state_value"}.issubset(values.columns)

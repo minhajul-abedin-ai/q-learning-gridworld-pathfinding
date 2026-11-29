@@ -11,16 +11,14 @@ from src.visualization import plot_experiment_curves, plot_state_values, plot_st
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 RESULTS = ROOT / "results"
-DATA.mkdir(exist_ok=True)
-RESULTS.mkdir(exist_ok=True)
-
-
 def export_environment_layout():
+    DATA.mkdir(parents=True, exist_ok=True)
     env = GridWorld()
     pd.DataFrame(env.layout_rows()).to_csv(DATA / "environment_layout.csv", index=False)
 
 
 def export_q_values(agent):
+    DATA.mkdir(parents=True, exist_ok=True)
     rows = []
     for row in range(1, 6):
         for col in range(1, 6):
@@ -40,6 +38,8 @@ def export_q_values(agent):
 
 
 def main():
+    DATA.mkdir(exist_ok=True)
+    RESULTS.mkdir(exist_ok=True)
     export_environment_layout()
 
     epsilon_results, epsilon_summary = run_epsilon_experiment()
