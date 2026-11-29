@@ -1,7 +1,9 @@
 name: Python tests and demo smoke
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - fix/export-helpers-create-data-dir-20261129
   pull_request:
     branches: [main]
 permissions:
