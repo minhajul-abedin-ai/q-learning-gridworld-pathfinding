@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .grid_environment import State
@@ -17,11 +19,11 @@ class QLearningAgent:
         epsilon: float = 0.1,
         seed: int = 42,
     ) -> None:
-        if not 0.0 <= alpha <= 1.0:
+        if not math.isfinite(alpha) or not 0.0 <= alpha <= 1.0:
             raise ValueError("alpha must be between 0 and 1")
-        if not 0.0 <= gamma <= 1.0:
+        if not math.isfinite(gamma) or not 0.0 <= gamma <= 1.0:
             raise ValueError("gamma must be between 0 and 1")
-        if not 0.0 <= epsilon <= 1.0:
+        if not math.isfinite(epsilon) or not 0.0 <= epsilon <= 1.0:
             raise ValueError("epsilon must be between 0 and 1")
 
         self.alpha = float(alpha)
@@ -33,6 +35,10 @@ class QLearningAgent:
     @staticmethod
     def _index(state: State):
         row, col = state
+        if not all(isinstance(coord, (int, np.integer)) and not isinstance(coord, (bool, np.bool_)) for coord in (row, col)):
+            raise ValueError(f"state coordinates must be integers: {state!r}")
+        if not (1 <= row <= 5 and 1 <= col <= 5):
+            raise ValueError(f"state must be inside the 1-indexed 5x5 grid: {state!r}")
         return row - 1, col - 1
 
     def select_action(self, state: State) -> int:
@@ -57,12 +63,14 @@ class QLearningAgent:
     ) -> None:
         """Apply the standard Q-learning Temporal Difference update."""
         row, col = self._index(state)
-        next_row, next_col = self._index(next_state)
+        if (not isinstance(action_index, (int, np.integer)) or isinstance(action_index, (bool, np.bool_)) or not 0 <= action_index < 4):
+            raise ValueError("action_index must be an integer between 0 and 3")
 
         current = self.q_table[row, col, action_index]
         if done:
             target = reward
         else:
+            next_row, next_col = self._index(next_state)
             target = reward + self.gamma * np.max(self.q_table[next_row, next_col])
 
         self.q_table[row, col, action_index] = current + self.alpha * (target - current)
