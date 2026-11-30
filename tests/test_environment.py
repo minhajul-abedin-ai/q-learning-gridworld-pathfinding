@@ -165,3 +165,20 @@ def test_q_learning_rejects_non_integer_state_coordinates():
 
     # NumPy integer scalars are valid grid coordinates.
     assert agent._index((np.int64(1), np.int64(5))) == (0, 4)
+
+
+def test_q_learning_rejects_boolean_action_indices_without_mutation():
+    import numpy as np
+    import pytest
+    from src.q_learning_agent import QLearningAgent
+
+    agent = QLearningAgent()
+    original = agent.q_table.copy()
+    for action_index in (True, False, np.bool_(True), np.bool_(False)):
+        with pytest.raises(ValueError, match="action_index must be an integer"):
+            agent.update((1, 1), action_index, 5, (1, 2), False)
+        np.testing.assert_array_equal(agent.q_table, original)
+
+    # NumPy integer action indices remain supported.
+    agent.update((1, 1), np.int64(2), 5, (1, 2), False)
+    assert agent.q_table[0, 0, 2] == pytest.approx(1.0)
