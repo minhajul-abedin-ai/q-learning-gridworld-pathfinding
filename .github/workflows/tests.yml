@@ -1,7 +1,7 @@
 name: Python tests and demo smoke
 on:
   push:
-    branches: [main]
+    branches: [main, test/csv-export-values-20261129]
   pull_request:
     branches: [main]
 permissions:
