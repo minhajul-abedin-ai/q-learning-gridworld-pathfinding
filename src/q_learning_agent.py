@@ -35,6 +35,8 @@ class QLearningAgent:
     @staticmethod
     def _index(state: State):
         row, col = state
+        if not all(isinstance(coord, (int, np.integer)) and not isinstance(coord, (bool, np.bool_)) for coord in (row, col)):
+            raise ValueError(f"state coordinates must be integers: {state!r}")
         if not (1 <= row <= 5 and 1 <= col <= 5):
             raise ValueError(f"state must be inside the 1-indexed 5x5 grid: {state!r}")
         return row - 1, col - 1
