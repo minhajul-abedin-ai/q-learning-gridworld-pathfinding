@@ -147,3 +147,21 @@ def test_exported_csv_preserves_cell_types_and_q_value_coordinates(tmp_path, mon
             expected,
         )
         assert record.state_value == expected.max()
+
+
+def test_q_learning_rejects_non_integer_state_coordinates():
+    import numpy as np
+    import pytest
+    from src.q_learning_agent import QLearningAgent
+
+    agent = QLearningAgent(epsilon=0)
+    for state in ((1.5, 2), (1, 2.5), (True, 2), (1, False)):
+        with pytest.raises(ValueError, match="coordinates must be integers"):
+            agent.select_action(state)
+        with pytest.raises(ValueError, match="coordinates must be integers"):
+            agent.update(state, 0, -1, (2, 2), False)
+        with pytest.raises(ValueError, match="coordinates must be integers"):
+            agent.update((1, 1), 0, -1, state, False)
+
+    # NumPy integer scalars are valid grid coordinates.
+    assert agent._index((np.int64(1), np.int64(5))) == (0, 4)
