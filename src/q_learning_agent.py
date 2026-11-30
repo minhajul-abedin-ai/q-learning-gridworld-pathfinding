@@ -63,7 +63,7 @@ class QLearningAgent:
     ) -> None:
         """Apply the standard Q-learning Temporal Difference update."""
         row, col = self._index(state)
-        if not isinstance(action_index, (int, np.integer)) or not 0 <= action_index < 4:
+        if (not isinstance(action_index, (int, np.integer)) or isinstance(action_index, (bool, np.bool_)) or not 0 <= action_index < 4):
             raise ValueError("action_index must be an integer between 0 and 3")
 
         current = self.q_table[row, col, action_index]
