@@ -32,19 +32,35 @@ class QLearningAgent:
 
     @staticmethod
     def _index(state: State):
+        """Convert a 1-indexed grid coordinate to a checked Q-table index."""
+        if (
+            not isinstance(state, tuple)
+            or len(state) != 2
+            or any(isinstance(value, bool) or not isinstance(value, (int, np.integer)) for value in state)
+        ):
+            raise ValueError("state must be a pair of integer grid coordinates")
+
         row, col = state
-        return row - 1, col - 1
+        if not (1 <= row <= 5 and 1 <= col <= 5):
+            raise ValueError(f"state {state!r} is outside the 5x5 Q-table")
+
+        return int(row) - 1, int(col) - 1
+
+    @staticmethod
+    def _validate_action_index(action_index: int) -> None:
+        if (
+            isinstance(action_index, bool)
+            or not isinstance(action_index, (int, np.integer))
+            or not 0 <= action_index < 4
+        ):
+            raise ValueError("action_index must be an integer from 0 to 3")
 
     def select_action(self, state: State) -> int:
-        """Choose an action index with epsilon-greedy exploration.
-
-        The greedy branch uses NumPy argmax, mirroring the implementation
-        approach described in the original coursework report.
-        """
+        """Choose an action index with epsilon-greedy exploration."""
+        row, col = self._index(state)
         if self.rng.random() < self.epsilon:
             return int(self.rng.integers(0, 4))
 
-        row, col = self._index(state)
         return int(np.argmax(self.q_table[row, col]))
 
     def update(
@@ -58,6 +74,7 @@ class QLearningAgent:
         """Apply the standard Q-learning Temporal Difference update."""
         row, col = self._index(state)
         next_row, next_col = self._index(next_state)
+        self._validate_action_index(action_index)
 
         current = self.q_table[row, col, action_index]
         if done:
