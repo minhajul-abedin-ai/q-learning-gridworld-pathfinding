@@ -81,6 +81,8 @@ class QLearningAgent:
         row, col = self._index(state)
         next_row, next_col = self._index(next_state)
         self._validate_action_index(action_index)
+        if isinstance(reward, (bool, np.bool_)) or not isinstance(reward, (int, float, np.integer, np.floating)) or not np.isfinite(reward):
+            raise ValueError("reward must be a finite number")
 
         current = self.q_table[row, col, action_index]
         if done:
