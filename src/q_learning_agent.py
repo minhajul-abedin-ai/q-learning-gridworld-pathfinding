@@ -17,6 +17,12 @@ class QLearningAgent:
         epsilon: float = 0.1,
         seed: int = 42,
     ) -> None:
+        for name, value in (("alpha", alpha), ("gamma", gamma), ("epsilon", epsilon)):
+            if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
+                raise ValueError(f"{name} must be a finite number")
+            if not np.isfinite(value):
+                raise ValueError(f"{name} must be a finite number")
+
         if not 0.0 <= alpha <= 1.0:
             raise ValueError("alpha must be between 0 and 1")
         if not 0.0 <= gamma <= 1.0:
