@@ -44,3 +44,25 @@ def test_valid_numpy_integer_action_index_updates_q_value():
     agent.update((2, 1), np.int64(0), 2.0, (2, 2), True)
 
     assert agent.q_table[1, 0, 0] == 2.0
+
+
+@pytest.mark.parametrize("parameter", ["alpha", "gamma", "epsilon"])
+@pytest.mark.parametrize("invalid_value", [float("nan"), float("inf"), float("-inf"), True, "0.5"])
+def test_constructor_rejects_non_finite_or_non_numeric_hyperparameters(parameter, invalid_value):
+    with pytest.raises(ValueError, match=f"{parameter} must be a finite number"):
+        QLearningAgent(**{parameter: invalid_value})
+
+
+@pytest.mark.parametrize(
+    ("parameter", "invalid_value"),
+    [("alpha", -0.01), ("alpha", 1.01), ("gamma", -0.01), ("gamma", 1.01),
+     ("epsilon", -0.01), ("epsilon", 1.01)],
+)
+def test_constructor_rejects_hyperparameters_outside_unit_interval(parameter, invalid_value):
+    with pytest.raises(ValueError, match=f"{parameter} must be between 0 and 1"):
+        QLearningAgent(**{parameter: invalid_value})
+
+
+def test_constructor_accepts_numpy_finite_scalar_hyperparameters():
+    agent = QLearningAgent(alpha=np.float64(0.2), gamma=np.float64(0.9), epsilon=np.float64(0.1))
+    assert (agent.alpha, agent.gamma, agent.epsilon) == (0.2, 0.9, 0.1)
