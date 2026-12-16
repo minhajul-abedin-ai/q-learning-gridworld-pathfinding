@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # Run for stacked PRs too, not only PRs targeting the default branch.
 permissions:
   contents: read
 jobs:
