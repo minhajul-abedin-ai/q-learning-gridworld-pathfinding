@@ -66,3 +66,21 @@ def test_constructor_rejects_hyperparameters_outside_unit_interval(parameter, in
 def test_constructor_accepts_numpy_finite_scalar_hyperparameters():
     agent = QLearningAgent(alpha=np.float64(0.2), gamma=np.float64(0.9), epsilon=np.float64(0.1))
     assert (agent.alpha, agent.gamma, agent.epsilon) == (0.2, 0.9, 0.1)
+
+
+@pytest.mark.parametrize("reward", [float("nan"), float("inf"), float("-inf"), True, "1.0"])
+def test_update_rejects_invalid_reward_without_mutating_table(reward):
+    agent = QLearningAgent()
+    before = agent.q_table.copy()
+
+    with pytest.raises(ValueError, match="reward must be a finite number"):
+        agent.update((2, 1), 0, reward, (2, 2), False)
+
+    np.testing.assert_array_equal(agent.q_table, before)
+
+
+def test_update_accepts_finite_numpy_reward():
+    agent = QLearningAgent(alpha=1.0)
+    agent.update((2, 1), 0, np.float64(2.5), (2, 2), True)
+
+    assert agent.q_table[1, 0, 0] == 2.5
