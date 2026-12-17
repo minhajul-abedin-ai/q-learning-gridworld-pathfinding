@@ -20,7 +20,9 @@ class QLearningAgent:
         for name, value in (("alpha", alpha), ("gamma", gamma), ("epsilon", epsilon)):
             if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
                 raise ValueError(f"{name} must be a finite number")
-            if not np.isfinite(value):
+            # Python and NumPy integers are finite by definition. Passing an
+            # arbitrarily large Python int to np.isfinite can raise TypeError.
+            if isinstance(value, (float, np.floating)) and not np.isfinite(value):
                 raise ValueError(f"{name} must be a finite number")
 
         if not 0.0 <= alpha <= 1.0:
