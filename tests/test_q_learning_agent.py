@@ -87,3 +87,24 @@ def test_update_accepts_finite_numpy_reward():
     agent.update((2, 1), 0, np.float64(2.5), (2, 2), True)
 
     assert agent.q_table[1, 0, 0] == 2.5
+
+
+@pytest.mark.parametrize(
+    ("current_value", "next_value", "reward"),
+    [
+        (0.0, 1e308, 1e308),   # finite reward + bootstrapped value overflows target
+        (-1e308, 0.0, 1e308),  # finite target, but TD delta/update overflows
+    ],
+)
+def test_update_rejects_overflowing_td_calculation_without_mutating_table(
+    current_value, next_value, reward
+):
+    agent = QLearningAgent(alpha=1.0, gamma=1.0)
+    agent.q_table[1, 0, 0] = current_value
+    agent.q_table[1, 1, 0] = next_value
+    before = agent.q_table.copy()
+
+    with pytest.raises(ValueError, match="(TD target|updated Q-value) must be finite"):
+        agent.update((2, 1), 0, reward, (2, 2), False)
+
+    np.testing.assert_array_equal(agent.q_table, before)

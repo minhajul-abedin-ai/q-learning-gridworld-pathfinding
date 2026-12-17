@@ -91,12 +91,21 @@ class QLearningAgent:
             raise ValueError("reward must be a finite number")
 
         current = self.q_table[row, col, action_index]
-        if done:
-            target = reward_value
-        else:
-            target = reward_value + self.gamma * np.max(self.q_table[next_row, next_col])
+        with np.errstate(over="ignore", invalid="ignore"):
+            if done:
+                target = reward_value
+            else:
+                target = reward_value + self.gamma * np.max(self.q_table[next_row, next_col])
 
-        self.q_table[row, col, action_index] = current + self.alpha * (target - current)
+            if not np.isfinite(target):
+                raise ValueError("TD target must be finite")
+
+            updated_value = current + self.alpha * (target - current)
+            if not np.isfinite(updated_value):
+                raise ValueError("updated Q-value must be finite")
+
+        # Commit only after the full TD calculation has been validated.
+        self.q_table[row, col, action_index] = updated_value
 
     def state_values(self) -> np.ndarray:
         """Return V(s)=max_a Q(s,a) for every grid cell."""
