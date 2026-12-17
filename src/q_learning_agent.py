@@ -20,13 +20,7 @@ class QLearningAgent:
         for name, value in (("alpha", alpha), ("gamma", gamma), ("epsilon", epsilon)):
             if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
                 raise ValueError(f"{name} must be a finite number")
-            # Integer inputs are finite, but arbitrarily large ones may not fit
-            # in the floating-point Q-table representation.
-            try:
-                finite_value = float(value)
-            except OverflowError as exc:
-                raise ValueError(f"{name} must be a finite number") from exc
-            if not np.isfinite(finite_value):
+            if not np.isfinite(value):
                 raise ValueError(f"{name} must be a finite number")
 
         if not 0.0 <= alpha <= 1.0:
