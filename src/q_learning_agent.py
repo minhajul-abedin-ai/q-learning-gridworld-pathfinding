@@ -2,9 +2,25 @@
 
 from __future__ import annotations
 
+import math
+from numbers import Real
+
 import numpy as np
 
 from .grid_environment import State
+
+
+def _unit_interval_parameter(name: str, value: Real) -> float:
+    """Return a finite float in [0, 1], with a consistent ValueError."""
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise ValueError(f"{name} must be a finite number between 0 and 1")
+    try:
+        numeric = float(value)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a finite number between 0 and 1") from exc
+    if not math.isfinite(numeric) or not 0.0 <= numeric <= 1.0:
+        raise ValueError(f"{name} must be a finite number between 0 and 1")
+    return numeric
 
 
 class QLearningAgent:
@@ -17,16 +33,9 @@ class QLearningAgent:
         epsilon: float = 0.1,
         seed: int = 42,
     ) -> None:
-        if not 0.0 <= alpha <= 1.0:
-            raise ValueError("alpha must be between 0 and 1")
-        if not 0.0 <= gamma <= 1.0:
-            raise ValueError("gamma must be between 0 and 1")
-        if not 0.0 <= epsilon <= 1.0:
-            raise ValueError("epsilon must be between 0 and 1")
-
-        self.alpha = float(alpha)
-        self.gamma = float(gamma)
-        self.epsilon = float(epsilon)
+        self.alpha = _unit_interval_parameter("alpha", alpha)
+        self.gamma = _unit_interval_parameter("gamma", gamma)
+        self.epsilon = _unit_interval_parameter("epsilon", epsilon)
         self.rng = np.random.default_rng(seed)
         self.q_table = np.zeros((5, 5, 4), dtype=float)
 
