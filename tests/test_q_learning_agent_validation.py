@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from q_learning_gridworld.q_learning_agent import QLearningAgent
+from src.q_learning_agent import QLearningAgent
 
 
 @pytest.mark.parametrize("parameter", ["alpha", "gamma", "epsilon"])
