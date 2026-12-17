@@ -68,7 +68,10 @@ def test_constructor_accepts_numpy_finite_scalar_hyperparameters():
     assert (agent.alpha, agent.gamma, agent.epsilon) == (0.2, 0.9, 0.1)
 
 
-@pytest.mark.parametrize("reward", [float("nan"), float("inf"), float("-inf"), True, "1.0"])
+@pytest.mark.parametrize(
+    "reward",
+    [float("nan"), float("inf"), float("-inf"), True, "1.0", 10**1000, -(10**1000)],
+)
 def test_update_rejects_invalid_reward_without_mutating_table(reward):
     agent = QLearningAgent()
     before = agent.q_table.copy()

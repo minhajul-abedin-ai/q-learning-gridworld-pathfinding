@@ -81,14 +81,20 @@ class QLearningAgent:
         row, col = self._index(state)
         next_row, next_col = self._index(next_state)
         self._validate_action_index(action_index)
-        if isinstance(reward, (bool, np.bool_)) or not isinstance(reward, (int, float, np.integer, np.floating)) or not np.isfinite(reward):
+        if isinstance(reward, (bool, np.bool_)) or not isinstance(reward, (int, float, np.integer, np.floating)):
+            raise ValueError("reward must be a finite number")
+        try:
+            reward_value = float(reward)
+        except OverflowError as exc:
+            raise ValueError("reward must be a finite number") from exc
+        if not np.isfinite(reward_value):
             raise ValueError("reward must be a finite number")
 
         current = self.q_table[row, col, action_index]
         if done:
-            target = reward
+            target = reward_value
         else:
-            target = reward + self.gamma * np.max(self.q_table[next_row, next_col])
+            target = reward_value + self.gamma * np.max(self.q_table[next_row, next_col])
 
         self.q_table[row, col, action_index] = current + self.alpha * (target - current)
 
