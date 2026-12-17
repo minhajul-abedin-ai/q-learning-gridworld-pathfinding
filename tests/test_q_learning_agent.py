@@ -66,3 +66,9 @@ def test_constructor_rejects_hyperparameters_outside_unit_interval(parameter, in
 def test_constructor_accepts_numpy_finite_scalar_hyperparameters():
     agent = QLearningAgent(alpha=np.float64(0.2), gamma=np.float64(0.9), epsilon=np.float64(0.1))
     assert (agent.alpha, agent.gamma, agent.epsilon) == (0.2, 0.9, 0.1)
+
+
+@pytest.mark.parametrize("parameter", ["alpha", "gamma", "epsilon"])
+def test_constructor_rejects_arbitrarily_large_integer_hyperparameters(parameter):
+    with pytest.raises(ValueError, match=f"{parameter} must be between 0 and 1"):
+        QLearningAgent(**{parameter: 10**1000})
