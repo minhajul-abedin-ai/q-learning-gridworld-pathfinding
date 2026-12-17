@@ -2,9 +2,30 @@
 
 from __future__ import annotations
 
+import math
+from numbers import Real
+
 import numpy as np
 
 from .grid_environment import State
+
+
+def _validated_probability(name: str, value: Real) -> float:
+    """Return a finite probability in [0, 1], rejecting bools and overflow."""
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise ValueError(f"{name} must be a finite number between 0 and 1")
+
+    try:
+        numeric_value = float(value)
+    except (OverflowError, TypeError, ValueError):
+        raise ValueError(
+            f"{name} must be a finite number between 0 and 1"
+        ) from None
+
+    if not math.isfinite(numeric_value) or not 0.0 <= numeric_value <= 1.0:
+        raise ValueError(f"{name} must be a finite number between 0 and 1")
+
+    return numeric_value
 
 
 class QLearningAgent:
@@ -17,16 +38,9 @@ class QLearningAgent:
         epsilon: float = 0.1,
         seed: int = 42,
     ) -> None:
-        if not 0.0 <= alpha <= 1.0:
-            raise ValueError("alpha must be between 0 and 1")
-        if not 0.0 <= gamma <= 1.0:
-            raise ValueError("gamma must be between 0 and 1")
-        if not 0.0 <= epsilon <= 1.0:
-            raise ValueError("epsilon must be between 0 and 1")
-
-        self.alpha = float(alpha)
-        self.gamma = float(gamma)
-        self.epsilon = float(epsilon)
+        self.alpha = _validated_probability("alpha", alpha)
+        self.gamma = _validated_probability("gamma", gamma)
+        self.epsilon = _validated_probability("epsilon", epsilon)
         self.rng = np.random.default_rng(seed)
         self.q_table = np.zeros((5, 5, 4), dtype=float)
 
