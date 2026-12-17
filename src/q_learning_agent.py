@@ -81,6 +81,8 @@ class QLearningAgent:
         row, col = self._index(state)
         next_row, next_col = self._index(next_state)
         self._validate_action_index(action_index)
+        if not isinstance(done, (bool, np.bool_)):
+            raise ValueError("done must be a boolean")
         if isinstance(reward, (bool, np.bool_)) or not isinstance(reward, (int, float, np.integer, np.floating)):
             raise ValueError("reward must be a finite number")
         try:
