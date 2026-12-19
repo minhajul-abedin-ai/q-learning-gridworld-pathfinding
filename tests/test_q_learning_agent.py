@@ -126,3 +126,13 @@ def test_update_accepts_numpy_boolean_terminal_flag():
     agent.update((2, 1), 0, 2.5, (2, 2), np.bool_(True))
 
     assert agent.q_table[1, 0, 0] == 2.5
+
+
+
+def test_update_accepts_numpy_false_terminal_flag_and_bootstraps():
+    agent = QLearningAgent(alpha=1.0, gamma=0.9)
+    agent.q_table[1, 1, :] = [4.0, 2.0, 1.0, 0.0]
+
+    agent.update((2, 1), 0, 1.0, (2, 2), np.bool_(False))
+
+    assert agent.q_table[1, 0, 0] == pytest.approx(4.6)
