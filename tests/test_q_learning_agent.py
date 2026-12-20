@@ -1,6 +1,5 @@
 """Deterministic regression tests for the tabular Q-learning update."""
 
-import numpy as np
 import pytest
 
 from src.q_learning_agent import QLearningAgent
