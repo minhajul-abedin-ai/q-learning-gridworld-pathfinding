@@ -165,7 +165,8 @@ q_learning_gridworld_repo/
 │   ├── q_learning_agent.py
 │   └── visualization.py
 ├── tests/
-│   └── test_environment.py
+│   ├── test_environment.py
+│   └── test_q_learning_agent.py
 ├── .gitignore
 ├── LICENSE
 ├── README.md
