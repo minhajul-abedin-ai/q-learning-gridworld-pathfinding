@@ -57,3 +57,25 @@ def test_reset_reopens_episode_after_terminal_goal():
     assert next_move.next_state == (2, 2)
     assert next_move.reward == -1
     assert next_move.done is False
+
+
+import pytest
+
+from src.q_learning_agent import QLearningAgent
+
+
+@pytest.mark.parametrize("parameter", ["alpha", "gamma", "epsilon"])
+@pytest.mark.parametrize(
+    "value",
+    [True, False, "0.5", None, float("nan"), float("inf"), -float("inf"), -0.01, 1.01, 10**1000],
+)
+def test_hyperparameters_reject_invalid_values(parameter, value):
+    with pytest.raises(ValueError, match=parameter):
+        QLearningAgent(**{parameter: value})
+
+
+@pytest.mark.parametrize("parameter", ["alpha", "gamma", "epsilon"])
+@pytest.mark.parametrize("value", [0, 0.5, 1])
+def test_hyperparameters_accept_finite_numeric_boundaries(parameter, value):
+    agent = QLearningAgent(**{parameter: value})
+    assert getattr(agent, parameter) == float(value)
