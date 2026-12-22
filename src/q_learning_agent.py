@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .grid_environment import State
@@ -17,12 +19,14 @@ class QLearningAgent:
         epsilon: float = 0.1,
         seed: int = 42,
     ) -> None:
-        if not 0.0 <= alpha <= 1.0:
-            raise ValueError("alpha must be between 0 and 1")
-        if not 0.0 <= gamma <= 1.0:
-            raise ValueError("gamma must be between 0 and 1")
-        if not 0.0 <= epsilon <= 1.0:
-            raise ValueError("epsilon must be between 0 and 1")
+        for name, value in (("alpha", alpha), ("gamma", gamma), ("epsilon", epsilon)):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not 0.0 <= value <= 1.0
+                or not math.isfinite(value)
+            ):
+                raise ValueError(f"{name} must be a finite number between 0 and 1")
 
         self.alpha = float(alpha)
         self.gamma = float(gamma)
