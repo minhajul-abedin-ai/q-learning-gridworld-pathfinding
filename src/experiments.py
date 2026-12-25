@@ -31,12 +31,16 @@ def train_agent(
     early_stop_threshold: float = 10.0,
 ) -> TrainingResult:
     """Train one Q-learning agent and return episode-level logs."""
+    if moving_average_window < 1:
+        raise ValueError("moving_average_window must be at least 1")
+
     env = GridWorld()
     agent = QLearningAgent(alpha=alpha, gamma=gamma, epsilon=epsilon, seed=seed)
 
     records: List[dict] = []
     rewards: List[float] = []
     converged_episode = None
+    moving_average_column = f"moving_average_{moving_average_window}"
 
     for episode in range(1, max_episodes + 1):
         state = env.reset()
@@ -75,7 +79,7 @@ def train_agent(
                 "episode": episode,
                 "cumulative_reward": total_reward,
                 "steps": step_number,
-                "moving_average_30": moving_average,
+                moving_average_column: moving_average,
                 "reached_goal": reached_goal,
                 "alpha": alpha,
                 "gamma": gamma,
@@ -89,7 +93,11 @@ def train_agent(
             break
 
     log = pd.DataFrame(records)
-    final_ma = float(log["moving_average_30"].dropna().iloc[-1]) if log["moving_average_30"].notna().any() else float("nan")
+    final_ma = (
+        float(log[moving_average_column].dropna().iloc[-1])
+        if log[moving_average_column].notna().any()
+        else float("nan")
+    )
     return TrainingResult(agent, log, converged_episode, final_ma)
 
 
